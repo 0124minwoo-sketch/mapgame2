@@ -1313,7 +1313,7 @@
 
         <!-- 대형 지도 열기 버튼 -->
         <button id="btnOpenMap" class="btn btn-map-hero" type="button">
-          🗺️ 보물 지도 보기 (언제든 확인)
+          🔒 힌트 지도 잠김
         </button>
       </div>
 
@@ -1699,6 +1699,9 @@
       chestOpenPending: false,
       currentReward: null,
       mapModalOpen: false,
+      mapShowLeft: 0,
+      hiddenElapsed: 0,
+      hintReady: false,
 
       lootCounts: {},
       history: []
@@ -2410,7 +2413,67 @@
 
     function closeMapModal() {
       game.mapModalOpen = false;
+      game.mapShowLeft = 0;
+      game.hiddenElapsed = 0;
+      game.hintReady = false;
       $("mapModal").classList.add("hidden");
+      refreshMapTimerUI();
+    }
+
+    /* ---------- 지도 10초 표시 / 20초 숨김 / 힌트 반복 로직 ---------- */
+    const MAP_SHOW_SEC = 10;   // 지도를 보여주는 시간(초)
+    const HINT_WAIT_SEC = 20;  // 보물을 못 찾았을 때 힌트를 열 때까지 기다리는 시간(초)
+
+    function showMapTimed(isNewMission) {
+      game.mapShowLeft = MAP_SHOW_SEC;
+      game.hintReady = false;
+      game.hiddenElapsed = 0;
+      openMapModal(isNewMission);
+      refreshMapTimerUI();
+    }
+
+    function requestHintMap() {
+      if (!game.active || game.chestOpenPending || game.mapModalOpen) return;
+      if (!game.hintReady) {
+        showToast(`힌트 지도는 ${Math.max(0, HINT_WAIT_SEC - game.hiddenElapsed)}초 뒤에 열려요!`);
+        return;
+      }
+      showMapTimed(false);
+    }
+
+    function tickMapTimers() {
+      if (!game.active || game.chestOpenPending) return;
+      if (game.mapModalOpen) {
+        game.mapShowLeft -= 1;
+        if (game.mapShowLeft <= 0) {
+          closeMapModal(); // 10초가 지나면 자동으로 지도를 접고 숨김 구간 시작
+          return;
+        }
+      } else {
+        game.hiddenElapsed += 1;
+        if (game.hiddenElapsed >= HINT_WAIT_SEC) {
+          game.hintReady = true; // 20초 동안 못 찾으면 힌트 지도 사용 가능
+        }
+      }
+      refreshMapTimerUI();
+    }
+
+    function refreshMapTimerUI() {
+      if (game.mapModalOpen) {
+        $("btnCloseMapBottom").textContent = `🧭 지도 접고 이동하기 (${Math.max(0, game.mapShowLeft)}초 뒤 자동으로 접혀요)`;
+      }
+      const btn = $("btnOpenMap");
+      if (!btn) return;
+      if (game.mapModalOpen) {
+        btn.disabled = true;
+        btn.textContent = "🗺️ 지도를 보는 중...";
+      } else if (game.hintReady) {
+        btn.disabled = false;
+        btn.textContent = `💡 힌트: 보물 지도 ${MAP_SHOW_SEC}초 보기`;
+      } else {
+        btn.disabled = true;
+        btn.textContent = `🔒 힌트 지도 잠김 (${Math.max(0, HINT_WAIT_SEC - game.hiddenElapsed)}초 뒤 열림)`;
+      }
     }
 
     /* =====================================================================
@@ -2452,6 +2515,9 @@
       game.currentReward = null;
       game.lootCounts = {};
       game.history = [];
+      game.mapShowLeft = 0;
+      game.hiddenElapsed = 0;
+      game.hintReady = false;
 
       $("teacherPanel").classList.add("hidden");
       $("startScreen").classList.add("hidden");
@@ -2477,6 +2543,7 @@
       game.timerId = setInterval(() => {
         if (!game.active) return;
         game.remainingSec -= 1;
+        tickMapTimers();
         if (game.remainingSec <= 0) {
           game.remainingSec = 0;
           updateHUD();
@@ -2503,7 +2570,7 @@
       updateCompassUI();
 
       if (autoShowMap) {
-        openMapModal(true);
+        showMapTimed(true);
       }
     }
 
@@ -2841,7 +2908,7 @@
       $("btnStartSim").addEventListener("click", () => startGame(true));
 
       // 지도 열기 / 닫기
-      $("btnOpenMap").addEventListener("click", () => openMapModal(false));
+      $("btnOpenMap").addEventListener("click", () => requestHintMap());
       $("btnCloseMapTop").addEventListener("click", closeMapModal);
       $("btnCloseMapBottom").addEventListener("click", closeMapModal);
 
@@ -2883,7 +2950,7 @@
         } else if (e.key.toLowerCase() === "m") {
           e.preventDefault();
           if (game.mapModalOpen) closeMapModal();
-          else openMapModal(false);
+          else requestHintMap();
         }
       });
 
