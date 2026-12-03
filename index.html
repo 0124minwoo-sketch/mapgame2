@@ -878,7 +878,13 @@
     .theme-gem-2 { background: linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%); border: 3px solid #a855f7; }
     .theme-gem-3 { background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%); border: 3px solid #3b82f6; }
     .theme-gem-4 { background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%); border: 3px solid #f43f5e; }
-    .theme-gem-5 {
+    .theme-gem-5 { background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%); border: 3px solid #10b981; }
+    .theme-gem-6 {
+      background: linear-gradient(180deg, #ecfeff 0%, #cffafe 100%);
+      border: 3.5px solid #06b6d4;
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.35);
+    }
+    .theme-gem-7 {
       background: linear-gradient(135deg, #fef9c3 0%, #e0f2fe 50%, #fae8ff 100%);
       border: 3.5px solid #eab308;
       box-shadow: 0 0 28px rgba(234, 179, 8, 0.45);
@@ -1522,7 +1528,7 @@
           <div id="rewardRarity" class="reward-rarity">등급</div>
           <div><span id="rewardEmoji" class="reward-emoji">💎</span></div>
           <div id="rewardName" class="reward-name">보물 이름</div>
-          <div id="rewardScore" class="reward-score">+5점</div>
+          <div id="rewardScore" class="reward-score">+7점</div>
           <p id="rewardDesc" class="reward-desc">설명</p>
         </div>
 
@@ -1552,20 +1558,10 @@
 
   <script>
     /* =====================================================================
-       ★ 교사용 커스터마이징 구역: 점수별(-5 ~ +5점) 보석 / 몬스터 설정
+       ★ 교사용 커스터마이징 구역: 점수별(-3 ~ +7점) 보석 / 몬스터 설정
        점수 문구나 이름, 이모지를 자유롭게 수정하실 수 있습니다.
        ===================================================================== */
     const REWARDS = {
-      "-5": {
-        score: -5, type: "monster", rarity: "최강 몬스터", tagColor: "#991b1b", theme: "theme-monster",
-        emoji: "🐉", name: "불 뿜는 드래곤",
-        desc: "화르륵! 잠자던 전설의 드래곤을 깨워버렸어요! 점수를 크게 잃었어요."
-      },
-      "-4": {
-        score: -4, type: "monster", rarity: "함정 몬스터", tagColor: "#b91c1c", theme: "theme-monster",
-        emoji: "👹", name: "함정 미믹 상자",
-        desc: "으아악! 보물상자가 아니라 괴물 미믹이었어요!"
-      },
       "-3": {
         score: -3, type: "monster", rarity: "위험 몬스터", tagColor: "#dc2626", theme: "theme-monster",
         emoji: "💀", name: "성난 해골 병사",
@@ -1607,11 +1603,22 @@
         desc: "우와! 아주 귀한 영웅 등급 루비를 발견했어요!"
       },
       "5": {
-        score: 5, type: "gem", rarity: "★ 전설 보석 ★", tagColor: "#ca8a04", theme: "theme-gem-5",
+        score: 5, type: "gem", rarity: "희귀 에메랄드", tagColor: "#047857", theme: "theme-gem-5",
+        emoji: "🟢", name: "영롱한 에메랄드",
+        desc: "대단해요! 숲처럼 영롱한 초록빛 에메랄드를 찾았어요!"
+      },
+      "6": {
+        score: 6, type: "gem", rarity: "신화 보석", tagColor: "#0e7490", theme: "theme-gem-6",
+        emoji: "🔵", name: "심해의 토파즈",
+        desc: "최고예요! 깊은 바다빛을 품은 신화 등급 토파즈예요!"
+      },
+      "7": {
+        score: 7, type: "gem", rarity: "★ 전설 보석 ★", tagColor: "#ca8a04", theme: "theme-gem-7",
         emoji: "💎", name: "무지개 다이아몬드",
         desc: "최고의 행운!! 눈부신 전설의 다이아몬드를 획득했어요!"
       }
     };
+
 
     // 걸음 감도별 가속도 피크 임계값 (m/s^2)
     const SENSITIVITY_THRESHOLD = {
@@ -2679,7 +2686,7 @@
     }
 
     /* =====================================================================
-       보물상자 발견 & 개봉 (-5 ~ +5점 랜덤)
+       보물상자 발견 & 개봉 (-3 ~ +7점 랜덤)
        ===================================================================== */
     function onTreasureDiscovered() {
       game.chestOpenPending = true;
@@ -2696,7 +2703,7 @@
     function openTreasureChest() {
       if (!$("chestResultView").classList.contains("hidden")) return;
 
-      const roll = randInt(-5, 5);
+      const roll = randInt(-3, 7);
       const reward = REWARDS[String(roll)];
       game.currentReward = reward;
 
